@@ -1,10 +1,10 @@
- 10x1 + 5x2 = 5
- 4x2 + 3x3 = 10
- x1 + 6x3 = 12
+# 10x1 + 5x2 = 5
+# 4x2 + 3x3 = 10
+# x1 + 6x3 = 12
 
 
-# 0.00000001x + 1y = 1
-# 1*x + y = 2
+0.00000001x + 1y = 1
+1*x + y = 2
 
 # Example of no solution
 # 3x + 2y = 5
@@ -15,9 +15,32 @@
 # 3x + 2y = 5
 # 6x + 4y = 10
 
+# Example of zero first coefficient 
+# 0x + y = 3
+# x + y = 5 
+
+# Example of Conditioned Matrix
+# x + y = 2
+# x + 1.00001y = 2.00001
+
+# Exampe where A is already the identity matrix (I)
+# x = 1
+# y = 1
+# z = 1
+
+# Example of Homogeneous System
+# x + y + z = 0
+# x + 5*y + z = 0
+# 3 * x + y + z = 0
+
+#  -1.5x + 0.6666666y = -0.5
+#4.23*y - 1.11 *        x = 1
+
 # Example of #equations < #variables
 # 3x + 2y + 10z= 5
 # 6x + 4y - z= 10
+
+## Syntax tests
 
 # Example of invalide character
 # 2x + (3y) = 7

@@ -6,23 +6,21 @@ from .exceptions import *
 class EquationParser():
     def __init__(self, file_path):
         self.file_path = file_path
+        self.equations = ""
 
+    def get_equations(self):
+        self.equations = self._read_file()
+        matrix, variables = self._parse()
+        return matrix, variables
 
-    def parse(self) -> tuple[list[list[float]], list[str]]:
-        # Read the file
-        try:
-            with open(self.file_path, 'r') as file:
-                lines = file.readlines()
-        except FileNotFoundError: # File not found
-            raise FileNotFoundError(f'The path "{self.file_path}" doesn\'t exist')
-
+    def _parse(self) -> tuple[list[list[float]], list[str]]:
+        
         vars = [] # To store variables characters
-        results = [] # To temporarly store the RHS of the equations 
-        equations = [] # The final matrix
-
+        results = [] # To temporarly store the RHS of the matrix 
+        matrix = [] # The final matrix
 
         eq_num = 0 # To trach current equation
-        for i, line in enumerate(lines, start=1):
+        for i, line in enumerate(self.equations, start=1):
 
             # Remove all spaces and \n  
             line = line.strip().replace(" ", "")
@@ -55,7 +53,7 @@ class EquationParser():
                 raise InvalidFileFormatException(f"Line {i}: Empty LHS in {line}")
 
             coef_var = defaultdict(float) # # Create a map of variables | Var: Coeff
-            equations.append([0]*len(vars)) # Add a new line for this equation
+            matrix.append([0]*len(vars)) # Add a new line for this equation
             negative = False # Negative flag
             last_operator = False # To check for consecitive operators
             j = 0
@@ -105,7 +103,7 @@ class EquationParser():
                 # If new variable, add it and increase all equation sizes
                 if variable not in vars:
                     vars.append(variable)
-                    for eq in equations:
+                    for eq in matrix:
                         eq.append(0)
 
                 # Update the map
@@ -114,7 +112,7 @@ class EquationParser():
 
             # Add coefficient to matrix:
             for var in vars:
-                equations[eq_num][vars.index(var)] = coef_var[var]
+                matrix[eq_num][vars.index(var)] = coef_var[var]
 
             # Save the RHS if correct
             try:
@@ -123,12 +121,33 @@ class EquationParser():
                 if len(right) == 0:
                     msg = f"Line {i}: Empty RHS in {line}"
                 else:
-                    msg = f"Line {i}: Invalid RHS \"{right}\" in {line}"
+                    msg = f"Line {i}: Invalid RHS '{right}' in {line}"
                 raise InvalidFileFormatException(msg)
             
             eq_num += 1
 
-        for i, eq in enumerate(equations):
+        for i, eq in enumerate(matrix):
             eq.append(results[i])
 
-        return equations, vars
+        # Check for empteness
+        if len(matrix) == 0 or len(vars) == 0:
+            raise InvalidFileFormatException(f"An empty file, or only comments")
+        
+        return matrix, vars
+
+    def _read_file(self, file_path=None):
+        file_path = file_path if file_path else self.file_path
+        # Read the file
+        try:
+            with open(file_path, 'r') as file:
+                return file.readlines()
+        except FileNotFoundError: # File not found
+            raise FileNotFoundError(f'The path "{file_path}" doesn\'t exist')
+
+
+if __name__ == "__main__":
+    parser = EquationParser("data/input_equations.txt")
+
+    equation, vars = parser.get_equations()
+    print(equation)
+    print(vars)

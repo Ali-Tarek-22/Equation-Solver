@@ -1,5 +1,4 @@
-from pyeqsolver import EquationParser, GaussianSolver, JSONExporter
-from pyeqsolver.exceptions import PyEqSolverError
+from pyeqsolver import *
 
 
 exporter = JSONExporter(output_path="data/solution.json")

@@ -8,10 +8,11 @@ class GaussianSolver():
         self.num_variables = len(self.variables)
         self.__ABSOLUTE = 1e-9
 
-        self._check_matrix()
         self.solutions = {}
 
     def solve(self) -> dict[str, float]:
+        # Check matrix before RREF
+        self._check_matrix()
         # Callculate the RREF of the matrix
         self._rref()
         # Check if the system is solvable
