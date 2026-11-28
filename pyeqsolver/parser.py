@@ -57,7 +57,7 @@ class EquationParser():
                 or variables.
         """
 
-        vars = [] # To store variables characters
+        variables = [] # To store variables characters
         results = [] # To temporarly store the RHS of the matrix 
         matrix = [] # The final matrix
 
@@ -87,7 +87,6 @@ class EquationParser():
 
 
             # Split LHS by operators
-            # left = re.split(r'(\+|\-|\*)', left)
             left = re.split(r'(\+|\-)', left)
             # Neglect empty strings
             left = [s for s in left if s]
@@ -95,7 +94,7 @@ class EquationParser():
                 raise InvalidFileFormatException(f"Line {i}: Empty LHS in {line}")
 
             coef_var = defaultdict(float) # # Create a map of variables | Var: Coeff
-            matrix.append([0]*len(vars)) # Add a new line for this equation
+            matrix.append([0]*len(variables)) # Add a new line for this equation
             negative = False # Negative flag
             last_operator = False # To check for consecitive operators
             j = 0
@@ -103,58 +102,65 @@ class EquationParser():
             # Iterate through LHS
             for segment in left:
                 # If first character in line is "-" raise a flag
-                if segment[j] in ['+', '-']:
+                if segment in ['+', '-']:
                     if last_operator: # If two consecitive operators, raise error
                         raise InvalidFileFormatException(f"Line {i}: Can't have multiple operators in a row in {line}")
                     last_operator = True
                     negative = segment == '-'
-                    j = 0
                     continue
-                else:
-                    last_operator = False
+                
+                j = 0
+                last_operator = False
 
                 # Read the coefficient of the variable
-                coeff = ''
-                while segment[j].isdigit() or segment[j] == '.':
-                    coeff += segment[j]
+                coeff_str = ''
+                while j < len(segment) and (segment[j].isdigit() or segment[j] == '.'):
+                    coeff_str += segment[j]
                     j += 1
-                    if j == len(segment):
-                        raise InvalidFileFormatException(f"Line {i}: operator missing in {line}")
+                if j == len(segment):
+                    raise InvalidFileFormatException(f"Line {i}: Variable missing in term {segment} in {line}")
                     
                 # Convert to float, make it 1 if no coefficient detected
-                coeff = float(coeff) if coeff else 1.0
-                # Negate the coefficient of negative flag is raised
-                coeff = -coeff if negative else coeff
+                try:
+                    coeff = float(coeff_str) if coeff_str else 1.0
+                    # Negate the coefficient of negative flag is raised
+                    coeff = -coeff if negative else coeff
+                except:
+                    raise InvalidFileFormatException(f"Line {i}: Invalid coefficient {coeff_str} in {line}")
+                
 
-                # If there's * skip
+                # Allow '*' only after an explicit coefficient
                 if segment[j] == "*":
+                    if not coeff_str:
+                        raise InvalidFileFormatException(f"Line {i}: Missing coefficient before '*' in {line}")
                     j += 1
-
-                # If no variable
-                if j == len(segment):
-                    raise InvalidFileFormatException(f"Line {i}: operator missing in {line}")
+                    if j == len(segment):
+                        raise InvalidFileFormatException(f"Line {i}: Missing variable after '*' in {line}")
                 
                 # Save the variable as the rest of the segment
                 variable = segment[j:]
-                
                 # Check the if variable starts with number or contains invalid characters
                 if variable[0].isnumeric() or any(c not in valid_variables for c in variable):
                     raise InvalidFileFormatException(f"Line {i}: Invalid variable name {variable} in {line}")
 
                 
                 # If new variable, add it and increase all equation sizes
-                if variable not in vars:
-                    vars.append(variable)
+                if variable not in variables:
+                    variables.append(variable)
                     for eq in matrix:
                         eq.append(0)
 
                 # Update the map
                 coef_var[variable] += coeff
-                j = 0
+
+            # Raise error if last segment was an operator
+            if last_operator:
+                raise InvalidFileFormatException(f"Line {i}: Trailing operator on LHS in {line}")
+            
 
             # Add coefficient to matrix:
-            for var in vars:
-                matrix[eq_num][vars.index(var)] = coef_var[var]
+            for var in variables:
+                matrix[eq_num][variables.index(var)] = coef_var[var]
 
             # Save the RHS if correct
             try:
@@ -172,10 +178,9 @@ class EquationParser():
             eq.append(results[i])
 
         # Check for empteness
-        if len(matrix) == 0 or len(vars) == 0:
+        if len(matrix) == 0 or len(variables) == 0:
             raise InvalidFileFormatException(f"An empty file, or only comments")
-        
-        return matrix, vars
+        return matrix, variables
 
     def _read_file(self, file_path=None):
         """Read the equations from the specified input file.
@@ -202,6 +207,6 @@ class EquationParser():
 if __name__ == "__main__":
     parser = EquationParser(r"data\input_equations.txt")
 
-    equation, vars = parser.parse()
+    equation, variables = parser.parse()
     print(equation)
-    print(vars)
+    print(variables)
