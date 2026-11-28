@@ -1,23 +1,31 @@
-import copy
 from .exceptions import *
+from fractions import Fraction
+
+Number = float | Fraction
 
 class GaussianSolver():
-    def __init__(self, matrix, variables):
-        """Initialize the GaussianSolver with an augmented matrix and variable names.
 
-        Args:
-            matrix (list[list[float]]): The augmented coefficient matrix representing the system of linear equations.
-            variables (str, optional): The names of the variables in the system.
-
-        Initializes the matrix dimensions, numerical tolerance, and solutions dictionary.
-        """
-        
-        self.matrix, self.variables = copy.deepcopy(matrix), variables
-        self.rows, self.columns = len(self.matrix), len(self.matrix[0])
-        self.num_variables = len(self.variables)
-        self.__ABSOLUTE = 1e-9
-
-        self.solutions = {}
+    def __init__(self, matrix, variables, exact: bool = False):
+            """Initialize the GaussianSolver with an augmented matrix and variable names.
+            
+                Args:
+                    matrix (list[list[float]]): The augmented coefficient matrix representing the system of linear equations.
+                    variables (str, optional): The names of the variables in the system.
+            
+                Initializes the matrix dimensions, numerical tolerance, and solutions dictionary.
+            """
+            self.exact = exact
+            self.variables = variables
+            if self.exact:
+                # Cnvert to Fraction if not already Fraction
+                self.matrix = [[v if isinstance(v, Fraction) else Fraction(str(v)) for v in row] for row in matrix]
+            else:
+                self.matrix = [[float(v) for v in row] for row in matrix]
+            self.rows = len(self.matrix)
+            self.columns = len(self.matrix[0]) if self.rows else 0
+            self.num_variables = len(self.variables)
+            self.__ABSOLUTE = 1e-9
+            self.solutions = {}
 
     def solve(self) -> dict[str, float]:
         """Solve the system of linear equations using Gaussian elimination.
@@ -53,8 +61,11 @@ class GaussianSolver():
                 - num_variables (int): The number of variables.
                 - num_equations (int): The number of equations.
         """
-        
-        return {"num_variables": self.num_variables, "num_equations":self.rows}
+        metadata = {"num_variables": self.num_variables,"num_equations": self.rows}
+        if self.exact:
+            metadata["exact"] = self.exact
+
+        return metadata
 
     def _rref(self):
         """Transform the augmented matrix into Reduced Row Echelon Form (RREF).
@@ -75,7 +86,7 @@ class GaussianSolver():
                     max_pivot_idx = row
 
             # If zero column, skip it
-            if max_pivot == 0: 
+            if self._is_zero(max_pivot): 
                 continue
             pivot_row = max_pivot_idx
 
@@ -93,7 +104,7 @@ class GaussianSolver():
             for row in range(self.rows):
                 # Don't subtract the row from itself
                 coeff = self.matrix[row][current_col]
-                if row == current_row or coeff == 0:
+                if row == current_row or self._is_zero(coeff):
                     continue
                 for col in range(self.columns):
                     self.matrix[row][col] = self._zeroize(self.matrix[row][col]-self.matrix[current_row][col] * coeff)
@@ -112,12 +123,8 @@ class GaussianSolver():
 
         if self.rows < len(self.variables):
             # Create the message
-            msg = ''
-            for i, var in enumerate(self.variables):
-                msg += var
-                if i < self.num_variables-1:
-                    msg += ", "
-            raise DimensionMismatchException(f"{self.rows} equations for {self.num_variables} variables ({msg})")
+            variables_str = ", ".join(self.variables)
+            raise DimensionMismatchException(f"{self.rows} equations for {self.num_variables} variables ({variables_str})")
 
         num_zero_rows = 0
         for i in range(self.rows):
@@ -125,7 +132,7 @@ class GaussianSolver():
             if not self._is_zero_row(self.matrix[i][:-1]):
                     continue
             # A row whose coefficients are all zero but whose constant is not
-            if self.matrix[i][-1] != 0:
+            if not self._is_zero(self.matrix[i][-1]):
                 raise InconsistentSystemException(f"The system has no solution (row reduces to 0 = {self.matrix[i][-1]})")
             # A row and its constant are zero 
             else:
@@ -150,11 +157,18 @@ class GaussianSolver():
                 continue
 
             j = 0
-            while j < self.columns and self.matrix[i][j] == 0:
+            while j < self.columns and self._is_zero(self.matrix[i][j]):
                 j += 1
 
             self.solutions[self.variables[j]] = self.matrix[i][-1] 
 
+    def _is_zero(self, num: Number) -> bool:
+        """Determine whether a row contains only zeros.
+
+        Returns:
+            bool: True if the number is zero, else False.
+        """
+        return num == 0 if self.exact else abs(num) <= self.__ABSOLUTE
 
     def _is_zero_row(self, row):
         """Determine whether a row contains only zeros.
@@ -166,10 +180,7 @@ class GaussianSolver():
             bool: True if every element is zero, False otherwise.
         """
 
-        for j in range(len(row)):
-            if row[j] != 0:
-                return False
-        return True
+        return all(self._is_zero(val) for val in row)
 
             
     def _zeroize(self, num):
@@ -182,8 +193,10 @@ class GaussianSolver():
             float: Zero if the absolute value of num is less than or equal to the defined tolerance; otherwise, returns num unchanged.
         """
 
-        return num if abs(num) > self.__ABSOLUTE else 0
-
+        if self.exact:
+            return num
+        # return num if abs(num) > self.__ABSOLUTE else 0
+        return num if abs(num) > self.__ABSOLUTE else 0.0
 
 
     def __str__(self):

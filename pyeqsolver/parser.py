@@ -1,207 +1,175 @@
+import math
 import re
 import string
 from collections import defaultdict
-from .exceptions import * 
+from fractions import Fraction
+from pathlib import Path
+from .exceptions import InvalidFileFormatException
 
-class EquationParser():
-    def __init__(self, file_path):
+Number = float | Fraction
+
+
+class EquationParser:
+    VALID_CHARS = set(string.ascii_letters + string.digits + "-+*=_./")
+    VALID_VARIABLES = set(string.ascii_letters + string.digits + "_")
+
+    def __init__(self, file_path, exact: bool = False):
         """Initialize the EquationParser with the path to the input file.
 
         Args:
-            file_path (str): Path to the file containing the system of linear equations.
+            file_path (str | Path): Path to the file containing the system of linear equations.
+            exact (bool): If True, parse numbers as fractions.Fraction instead of float.
         """
+        self.file_path = Path(file_path)
+        self.exact = exact
 
-        self.file_path = file_path
-
-    def parse(self):
-        """Parse the input file and convert its equations into an augmented matrix.
-
-        Reads the contents of the input file, parses the equations, identifies the variables, and constructs the corresponding augmented matrix.
-
-        Returns:
-            tuple[list[list[float]], list[str]]:
-                - matrix: The augmented coefficient matrix.
-                - variables: A list of variable names in the order they appear.
-
-        Raises:
-            FileNotFoundError: If the specified input file does not exist.
-            InvalidFileFormatException: If the file contains invalid equations
-                or an unsupported format.
-        """
-
+    def parse(self) -> tuple[list[list[Number]], list[str]]:
+        """Parse the input file and convert its equations into an augmented matrix."""
         self.equations = self._read_file()
-        matrix, variables = self._parse_lines()
-        return matrix, variables
+        return self._parse_lines()
 
-    def _parse_lines(self) -> tuple[list[list[float]], list[str]]:
-        """Parse the equations read from the input file and construct an augmented matrix.
+    def _parse_number(self, raw: str, line_num: int, line: str, label: str) -> Number:
+        """Convert a numeric string (int, decimal, or fraction) to Fraction or float."""
+        try:
+            exact_val = Fraction(raw)
+        except (ValueError, ZeroDivisionError):
+            raise InvalidFileFormatException(
+                f"Line {line_num}: Invalid {label} '{raw}' in {line}"
+            )
 
-        Processes each equation by removing unnecessary whitespace, ignoring empty
-        lines and comments, validating characters and syntax, and extracting
-        variable coefficients and right-hand-side constants.
+        if self.exact:
+            return exact_val
 
-        Automatically identifies new variables and updates previously constructed
-        rows to maintain consistent matrix dimensions. Combines coefficients
-        when a variable appears multiple times in the same equation.
+        try:
+            float_val = float(exact_val)
+        except OverflowError:
+            raise InvalidFileFormatException(
+                f"Line {line_num}: Overflow in {label} '{raw}' in {line}"
+            )
 
-        Returns:
-            tuple[list[list[float]], list[str]]:
-                - matrix: The augmented coefficient matrix representing the system.
-                - vars: A list of unique variable names in their order of appearance.
+        if not math.isfinite(float_val):
+            raise InvalidFileFormatException(
+                f"Line {line_num}: Non-finite {label} '{raw}' in {line}"
+            )
+        return float_val
 
-        Raises:
-            InvalidFileFormatException: If an equation contains invalid characters,
-                an incorrect number of equality signs, an empty side, consecutive
-                operators, an invalid variable name, an invalid coefficient,
-                an invalid right-hand side, or if the file contains no equations
-                or variables.
-        """
+    def _parse_lines(self) -> tuple[list[list[Number]], list[str]]:
+        """Parse the equations and construct the augmented matrix."""
+        zero: Number = Fraction(0) if self.exact else 0.0
+        one: Number = Fraction(1) if self.exact else 1.0
 
-        variables = [] # To store variables characters
-        results = [] # To temporarly store the RHS of the matrix 
-        matrix = [] # The final matrix
+        variables: list[str] = []
+        results: list[Number] = []
+        matrix: list[list[Number]] = []
 
-        eq_num = 0 # To trach current equation
-        for i, line in enumerate(self.equations, start=1):
-
-            # Remove all spaces and \n  
-            line = line.strip().replace(" ", "")
-
-            # If empty line or comment skip it 
-            if not len(line) or line[0] == '#':
+        for line_num, raw_line in enumerate(self.equations, start=1):
+            line = re.sub(r"\s+", "", raw_line.split("#", 1)[0])
+            if not line:
                 continue
 
-            # Check for invalid characters
-            valid_chars = set(string.ascii_letters + string.digits + "-+*=_.")
-            valid_variables = set(string.ascii_letters + string.digits + "_")
             for char in line:
-                if char not in valid_chars:
-                    raise InvalidFileFormatException(f"Line {i}: Invalid character '{char}' in {line}")
+                if char not in self.VALID_CHARS:
+                    raise InvalidFileFormatException(
+                        f"Line {line_num}: Invalid character '{char}' in {line}"
+                    )
 
-            # Split RHS and LHS
-            split_line = line.split('=')
-
+            split_line = line.split("=")
             if len(split_line) != 2:
-                raise InvalidFileFormatException(f"Line {i}: no or more than one '=' in {line}")
-            left, right = split_line    
+                raise InvalidFileFormatException(
+                    f"Line {line_num}: Expected exactly one '=' in {line}"
+                )
+            left_str, right_str = split_line
 
+            left = [s for s in re.split(r"(\+|\-)", left_str) if s]
+            if not left:
+                raise InvalidFileFormatException(f"Line {line_num}: Empty LHS in {line}")
 
-            # Split LHS by operators
-            left = re.split(r'(\+|\-)', left)
-            # Neglect empty strings
-            left = [s for s in left if s]
-            if len(left) == 0:
-                raise InvalidFileFormatException(f"Line {i}: Empty LHS in {line}")
+            coef_var: dict[str, Number] = defaultdict(lambda: zero)
+            negative = False
+            last_operator = False
 
-            coef_var = defaultdict(float) # # Create a map of variables | Var: Coeff
-            matrix.append([0]*len(variables)) # Add a new line for this equation
-            negative = False # Negative flag
-            last_operator = False # To check for consecitive operators
-            j = 0
-
-            # Iterate through LHS
             for segment in left:
-                # If first character in line is "-" raise a flag
-                if segment in ['+', '-']:
-                    if last_operator: # If two consecitive operators, raise error
-                        raise InvalidFileFormatException(f"Line {i}: Can't have multiple operators in a row in {line}")
+                if segment in ("+", "-"):
+                    if last_operator:
+                        raise InvalidFileFormatException(
+                            f"Line {line_num}: Consecutive operators in {line}"
+                        )
                     last_operator = True
-                    negative = segment == '-'
+                    negative = segment == "-"
                     continue
-                
-                j = 0
-                last_operator = False
 
-                # Read the coefficient of the variable
-                coeff_str = ''
-                while j < len(segment) and (segment[j].isdigit() or segment[j] == '.'):
+                last_operator = False
+                j = 0
+
+                coeff_str = ""
+                while j < len(segment) and (segment[j].isdigit() or segment[j] in "./"):
                     coeff_str += segment[j]
                     j += 1
-                if j == len(segment):
-                    raise InvalidFileFormatException(f"Line {i}: Variable missing in term {segment} in {line}")
-                    
-                # Convert to float, make it 1 if no coefficient detected
-                try:
-                    coeff = float(coeff_str) if coeff_str else 1.0
-                    # Negate the coefficient of negative flag is raised
-                    coeff = -coeff if negative else coeff
-                except:
-                    raise InvalidFileFormatException(f"Line {i}: Invalid coefficient {coeff_str} in {line}")
-                
 
-                # Allow '*' only after an explicit coefficient
+                if j == len(segment):
+                    raise InvalidFileFormatException(
+                        f"Line {line_num}: Missing variable in term '{segment}' in {line}"
+                    )
+
+                coeff = (
+                    self._parse_number(coeff_str, line_num, line, "coefficient")
+                    if coeff_str
+                    else one
+                )
+                if negative:
+                    coeff = -coeff
+
                 if segment[j] == "*":
                     if not coeff_str:
-                        raise InvalidFileFormatException(f"Line {i}: Missing coefficient before '*' in {line}")
+                        raise InvalidFileFormatException(
+                            f"Line {line_num}: Missing coefficient before '*' in {line}"
+                        )
                     j += 1
                     if j == len(segment):
-                        raise InvalidFileFormatException(f"Line {i}: Missing variable after '*' in {line}")
-                
-                # Save the variable as the rest of the segment
-                variable = segment[j:]
-                # Check the if variable starts with number or contains invalid characters
-                if variable[0].isnumeric() or any(c not in valid_variables for c in variable):
-                    raise InvalidFileFormatException(f"Line {i}: Invalid variable name {variable} in {line}")
+                        raise InvalidFileFormatException(
+                            f"Line {line_num}: Missing variable after '*' in {line}"
+                        )
 
-                
-                # If new variable, add it and increase all equation sizes
+                variable = segment[j:]
+                if variable[0].isdigit() or any(c not in self.VALID_VARIABLES for c in variable):
+                    raise InvalidFileFormatException(
+                        f"Line {line_num}: Invalid variable name '{variable}' in {line}"
+                    )
+
                 if variable not in variables:
                     variables.append(variable)
-                    for eq in matrix:
-                        eq.append(0)
+                    for row in matrix:
+                        row.append(zero)
 
-                # Update the map
                 coef_var[variable] += coeff
 
-            # Raise error if last segment was an operator
             if last_operator:
-                raise InvalidFileFormatException(f"Line {i}: Trailing operator on LHS in {line}")
-            
+                raise InvalidFileFormatException(
+                    f"Line {line_num}: Trailing operator on LHS in {line}"
+                )
 
-            # Add coefficient to matrix:
-            for var in variables:
-                matrix[eq_num][variables.index(var)] = coef_var[var]
+            if not right_str:
+                raise InvalidFileFormatException(f"Line {line_num}: Empty RHS in {line}")
 
-            # Save the RHS if correct
-            try:
-                results.append(float(right)) # Append the RHS value
-            except ValueError:
-                if len(right) == 0:
-                    msg = f"Line {i}: Empty RHS in {line}"
-                else:
-                    msg = f"Line {i}: Invalid RHS '{right}' in {line}"
-                raise InvalidFileFormatException(msg)
-            
-            eq_num += 1
+            rhs_val = self._parse_number(right_str, line_num, line, "RHS")
+            matrix.append([coef_var[var] for var in variables])
+            results.append(rhs_val)
 
-        for i, eq in enumerate(matrix):
-            eq.append(results[i])
+        if not matrix or not variables:
+            raise InvalidFileFormatException("Empty file or comments only")
 
-        # Check for empteness
-        if len(matrix) == 0 or len(variables) == 0:
-            raise InvalidFileFormatException(f"An empty file, or only comments")
+        for row, rhs in zip(matrix, results):
+            row.append(rhs)
+
         return matrix, variables
 
-    def _read_file(self, file_path=None):
-        """Read the equations from the specified input file.
-
-        Args:
-            file_path (str, optional): Path to the file to read. If omitted, the path provided during initialization is used.
-
-        Returns:
-            list[str]: A list containing the lines read from the file.
-
-        Raises:
-            FileNotFoundError: If the specified file does not exist.
-        """
-
-        file_path = file_path if file_path else self.file_path
-        # Read the file
+    def _read_file(self, file_path=None) -> list[str]:
+        path = Path(file_path) if file_path else self.file_path
         try:
-            with open(file_path, 'r') as file:
+            with open(path, "r", encoding="utf-8") as file:
                 return file.readlines()
-        except FileNotFoundError: # File not found
-            raise FileNotFoundError(f'The path "{file_path}" doesn\'t exist')
+        except FileNotFoundError:
+            raise FileNotFoundError(f'The path "{path}" doesn\'t exist')
 
 
 if __name__ == "__main__":

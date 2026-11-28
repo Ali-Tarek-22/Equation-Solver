@@ -1,5 +1,5 @@
 {
   "status": "ERROR",
-  "error_type": "InvalidFileFormatException",
-  "message": "Line 60: Trailing operator on LHS in 5x+=5"
+  "error_type": "FileNotFoundError",
+  "message": "The path \"output.json\" doesn't exist"
 }

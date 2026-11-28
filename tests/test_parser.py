@@ -39,9 +39,9 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_1(self): # Must start with test
         matrix = [
-            [10, 5, 0, 5],
-            [0, 4, 3, 10],
-            [1, 0, 6, 12],
+            [10.0, 5.0, 0.0, 5.0],
+            [0.0, 4.0, 3.0, 10.0],
+            [1.0, 0.0, 6.0, 12.0],
         ]
         variables = ['x1', 'x2', 'x3']
         parser = EquationParser(file_path="data/input_equations.txt")
@@ -55,9 +55,9 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_2(self): 
         matrix = [
-            [1, 1, 1, 6],
-            [0, 2, 5, -4],
-            [2, 5, -1, 27],
+            [1.0, 1.0, 1.0, 6.0],
+            [0.0, 2.0, 5.0, -4.0],
+            [2.0, 5.0, -1.0, 27.0],
         ]
         variables = ['x', 'y', 'z']
         parser = EquationParser(file_path="data/input_equations.txt")
@@ -72,10 +72,10 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_3(self): 
         matrix = [
-            [1, 1, 1, 1, 10],
-            [2, 3, -1, 4, 21],
-            [3, -1, 2, -1, 3],
-            [4, 2, -3, 1, 3],
+            [1.0, 1.0, 1.0, 1.0, 10.0],
+            [2.0, 3.0, -1.0, 4.0, 21.0],
+            [3.0, -1.0, 2.0, -1.0, 3.0],
+            [4.0, 2.0, -3.0, 1.0, 3.0],
         ]
         variables = ['x', 'y', 'z', 'w']
         parser = EquationParser(file_path="data/input_equations.txt")
@@ -90,8 +90,8 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_4(self): 
         matrix = [
-            [3, 2, 5],
-            [6, 4, 8],
+            [3.0, 2.0, 5.0],
+            [6.0, 4.0, 8.0],
         ]
         variables = ['x', 'y']
         parser = EquationParser(file_path="data/input_equations.txt")
@@ -106,8 +106,8 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_5(self): 
         matrix = [
-            [0.00000001, 1, 1],
-            [1, 1, 2]
+            [0.00000001, 1.0, 1.0],
+            [1.0, 1.0, 2.0]
         ]
         variables = ['x', 'y']
         parser = EquationParser(file_path="data/input_equations.txt")
@@ -122,9 +122,9 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_6(self): 
         matrix = [
-            [1, 1, 1, 6],
-            [1, 1, 2, 9],
-            [1, 2, 1, 8]
+            [1.0, 1.0, 1.0, 6.0],
+            [1.0, 1.0, 2.0, 9.0],
+            [1.0, 2.0, 1.0, 8.0]
         ]
         variables = ['x', 'y', 'z']
 
@@ -139,9 +139,9 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_7(self): 
         matrix = [
-            [1, 1, -1, 10],
-            [0, 1, 0, 15],
-            [1, -1, 1, 5]
+            [1.0, 1.0, -1.0, 10.0],
+            [0.0, 1.0, 0.0, 15.0],
+            [1.0, -1.0, 1.0, 5.0]
         ]
         variables = ['x', 'y', 'z']
 
@@ -157,7 +157,7 @@ class TestSolver(unittest.TestCase):
     def test_parser_8(self): 
         matrix = [
             [0.5, 1.5, 3.5],
-            [2, -1, 0],
+            [2.0, -1.0, 0.0],
         ]
         variables = ['a', 'b']
 
@@ -172,7 +172,7 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_9(self): 
         matrix = [
-            [3, 1],
+            [3.0, 1.0],
         ]
         variables = ['x']
 
@@ -187,9 +187,9 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_10(self): 
         matrix = [
-            [1, 1, 3],
-            [1, -1, 1],
-            [2, 2, 6],
+            [1.0, 1.0, 3.0],
+            [1.0, -1.0, 1.0],
+            [2.0, 2.0, 6.0],
         ]
         variables = ['x', 'y']
 
@@ -204,8 +204,8 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_11(self): 
         matrix = [
-            [1, 1, 2],
-            [1, 1, 3],
+            [1.0, 1.0, 2.0],
+            [1.0, 1.0, 3.0],
         ]
         variables = ['x', 'y']
 
@@ -220,8 +220,8 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_12(self): 
         matrix = [
-            [1, 1, 2],
-            [2, 2, 4],
+            [1.0, 1.0, 2.0],
+            [2.0, 2.0, 4.0],
         ]
         variables = ['x', 'y']
 
@@ -236,8 +236,8 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_13(self): 
         matrix = [
-            [1, 1, 1, 2],
-            [1, -1, 0, 0],
+            [1.0, 1.0, 1.0, 2.0],
+            [1.0, -1.0, 0.0, 0.0],
         ]
         variables = ['x', 'y', 'z']
 
@@ -252,7 +252,7 @@ class TestSolver(unittest.TestCase):
 
     def test_parser_14(self): 
         matrix = [
-            [2, 3, 7],
+            [2.0, 3.0, 7.0],
         ]
         variables = ['x', 'y']
 
@@ -267,8 +267,8 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_15(self): 
         matrix = [
-            [3, 2, 10, 5],
-            [6, 4, -1, 10],
+            [3.0, 2.0, 10.0, 5.0],
+            [6.0, 4.0, -1.0, 10.0],
         ]
         variables = ['x', 'y', 'z']
 
@@ -283,7 +283,7 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_16(self): 
         matrix = [
-            [2, 3, 7],
+            [2.0, 3.0, 7.0],
         ]
         variables = ['x', 'y']
 
@@ -295,7 +295,7 @@ class TestSolver(unittest.TestCase):
     
     def test_parser_17(self): 
         matrix = [
-            [2, 3, 7],
+            [2.0, 3.0, 7.0],
         ]
         variables = ['x', 'y']
 
@@ -307,7 +307,7 @@ class TestSolver(unittest.TestCase):
 
     def test_parser_18(self): 
         matrix = [
-            [2, 3, 7],
+            [2.0, 3.0, 7.0],
         ]
         variables = ['x', 'y']
 
@@ -319,7 +319,7 @@ class TestSolver(unittest.TestCase):
 
     def test_parser_19(self): 
         matrix = [
-            [2, 3, 7],
+            [2.0, 3.0, 7.0],
         ]
         variables = ['x', 'y']
 
@@ -330,7 +330,7 @@ class TestSolver(unittest.TestCase):
 
     def test_parser_20(self): 
         matrix = [
-            [2, 3, 7],
+            [2.0, 3.0, 7.0],
         ]
         variables = ['x', 'y']
 
