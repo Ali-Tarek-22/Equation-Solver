@@ -28,30 +28,7 @@ class EquationParser:
         self.equations = self._read_file()
         return self._parse_lines()
 
-    def _parse_number(self, raw: str, line_num: int, line: str, label: str) -> Number:
-        """Convert a numeric string (int, decimal, or fraction) to Fraction or float."""
-        try:
-            exact_val = Fraction(raw)
-        except (ValueError, ZeroDivisionError):
-            raise InvalidFileFormatException(
-                f"Line {line_num}: Invalid {label} '{raw}' in {line}"
-            )
-
-        if self.exact:
-            return exact_val
-
-        try:
-            float_val = float(exact_val)
-        except OverflowError:
-            raise InvalidFileFormatException(
-                f"Line {line_num}: Overflow in {label} '{raw}' in {line}"
-            )
-
-        if not math.isfinite(float_val):
-            raise InvalidFileFormatException(
-                f"Line {line_num}: Non-finite {label} '{raw}' in {line}"
-            )
-        return float_val
+    
 
     def _parse_lines(self) -> tuple[list[list[Number]], list[str]]:
         """Parse the equations and construct the augmented matrix."""
@@ -163,6 +140,31 @@ class EquationParser:
 
         return matrix, variables
 
+    def _parse_number(self, raw: str, line_num: int, line: str, label: str) -> Number:
+            """Convert a numeric string (int, decimal, or fraction) to Fraction or float."""
+            try:
+                exact_val = Fraction(raw)
+            except (ValueError, ZeroDivisionError):
+                raise InvalidFileFormatException(
+                    f"Line {line_num}: Invalid {label} '{raw}' in {line}"
+                )
+    
+            if self.exact:
+                return exact_val
+    
+            try:
+                float_val = float(exact_val)
+            except OverflowError:
+                raise InvalidFileFormatException(
+                    f"Line {line_num}: Overflow in {label} '{raw}' in {line}"
+                )
+    
+            if not math.isfinite(float_val):
+                raise InvalidFileFormatException(
+                    f"Line {line_num}: Non-finite {label} '{raw}' in {line}"
+                )
+            return float_val
+    
     def _read_file(self, file_path=None) -> list[str]:
         path = Path(file_path) if file_path else self.file_path
         try:

@@ -27,7 +27,7 @@ try:
 
     # 2. Solve with Gaussian Elimination
     solver = GaussianSolver(matrix=matrix, variables=variables, exact=args.exact)
-    solutions = solver.solve()   # {'x1': 0.0, 'x2': 1.0, 'x3': 2.0}
+    solutions = solver.solve()   
 
     # 3. Export the result
     exporter.save(solutions=solutions, metadata=solver.get_metadata())

@@ -1,0 +1,12 @@
+{
+  "status": "SUCCESS",
+  "metadata": {
+    "num_variables": 3,
+    "num_equations": 4
+  },
+  "solution": {
+    "x1": 1.3333333333333333,
+    "x2": 0.33333333333333337,
+    "x3": -0.33333333333333337
+  }
+}
