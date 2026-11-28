@@ -2,7 +2,16 @@ import copy
 from .exceptions import *
 
 class GaussianSolver():
-    def __init__(self, matrix, variables=""):
+    def __init__(self, matrix, variables):
+        """Initialize the GaussianSolver with an augmented matrix and variable names.
+
+        Args:
+            matrix (list[list[float]]): The augmented coefficient matrix representing the system of linear equations.
+            variables (str, optional): The names of the variables in the system.
+
+        Initializes the matrix dimensions, numerical tolerance, and solutions dictionary.
+        """
+        
         self.matrix, self.variables = copy.deepcopy(matrix), variables
         self.rows, self.columns = len(self.matrix), len(self.matrix[0])
         self.num_variables = len(self.variables)
@@ -11,6 +20,19 @@ class GaussianSolver():
         self.solutions = {}
 
     def solve(self) -> dict[str, float]:
+        """Solve the system of linear equations using Gaussian elimination.
+
+        Checks the matrix for consistency and dimensional validity, transforms it into Reduced Row Echelon Form (RREF), and extracts the solution.
+
+        Returns:
+            dict[str, float]: A dictionary mapping each variable to its solution.
+
+        Raises:
+            DimensionMismatchException: If the number of equations is less than the number of variables.
+            InconsistentSystemException: If the system has no solution.
+            InfiniteSolutionsException: If the system has infinitely many solutions.
+        """
+
         # Check matrix before RREF
         self._check_matrix()
         # Callculate the RREF of the matrix
@@ -24,10 +46,23 @@ class GaussianSolver():
 
 
     def get_metadata(self) -> dict:
+        """Retrieve metadata about the system of linear equations.
+
+        Returns:
+            dict: A dictionary containing:
+                - num_variables (int): The number of variables.
+                - num_equations (int): The number of equations.
+        """
+        
         return {"num_variables": self.num_variables, "num_equations":self.rows}
 
     def _rref(self):
-        """Transform the matrix into Reduced Row Echelon Form (RREF)."""
+        """Transform the augmented matrix into Reduced Row Echelon Form (RREF).
+
+        Modifies:
+            self.matrix: The matrix is transformed in place into RREF.
+        """
+
         # Iterate through each column
         current_row = 0
         for current_col in range(self.columns-1):
@@ -65,6 +100,16 @@ class GaussianSolver():
             current_row += 1
 
     def _check_matrix(self):
+        """Check the matrix for dimensional validity and system consistency.
+
+        Determines the rank of the coefficient matrix and checks whether the system has a unique solution.
+
+        Raises:
+            DimensionMismatchException: If there are fewer equations than variables.
+            InconsistentSystemException: If a row represents an impossible equation (0 = nonzero).
+            InfiniteSolutionsException: If the rank is less than the number of variables.
+        """
+
         if self.rows < len(self.variables):
             # Create the message
             msg = ''
@@ -91,6 +136,14 @@ class GaussianSolver():
 
 
     def _find_solution(self):
+        """Extract the values of the variables from the RREF matrix.
+
+        Iterates through the nonzero rows, identifies their leading coefficients, and stores the corresponding variable values in self.solutions.
+
+        Modifies:
+            self.solutions: Fills the dictionary with variable names as keys and their corresponding solution values.
+        """
+
         for i in range(self.rows):
             # If zero row, skip it
             if self._is_zero_row(self.matrix[i][:-1]):
@@ -104,6 +157,15 @@ class GaussianSolver():
 
 
     def _is_zero_row(self, row):
+        """Determine whether a row contains only zeros.
+
+        Args:
+            row (list[float]): The row to examine.
+
+        Returns:
+            bool: True if every element is zero, False otherwise.
+        """
+
         for j in range(len(row)):
             if row[j] != 0:
                 return False
@@ -111,13 +173,45 @@ class GaussianSolver():
 
             
     def _zeroize(self, num):
+        """Eliminate floating-point precision errors by treating small values as zero.
+
+        Args:
+            num (float): The number to check.
+
+        Returns:
+            float: Zero if the absolute value of num is less than or equal to the defined tolerance; otherwise, returns num unchanged.
+        """
+
         return num if abs(num) > self.__ABSOLUTE else 0
 
 
 
     def __str__(self):
+        """Return a string representation of the augmented coefficient matrix.
+
+        Returns:
+            str: A formatted representation of the matrix, with each row displayed on a separate line.
+        """
+
         result = "Equations matrix:\n["
         for row in self.matrix:
             result += str(row) + ",\n"
         result = result[:-1] + "]"
         return result
+
+if __name__ == '__main__':
+    matrix = [
+        [1, 4, 3, -1, 5],
+        [1, -1, 1, 2, 6],
+        [4, 1, 6, 5, 9],
+        [-1, 1, 5, -1, 2],
+
+    ]
+    variables = ['v1', 'v2', 'v3', 'v4']
+    solver = GaussianSolver(matrix, variables)
+    try:
+        solution = solver.solve()
+        print(solution)
+    except PyEqSolverError as e:
+        print(type(e).__name__, e)
+        print(solver)

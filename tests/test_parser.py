@@ -47,7 +47,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["10x1 + 5x2 = 5 \n", "4x2 + 3x3 = 10 \n", "x1 + 6x3 = 12"]
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -64,7 +64,7 @@ class TestSolver(unittest.TestCase):
         parser.equations = ["x + y + z = 6","2*y + 5z = -4","2x + 5y - z = 27"]
     
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -82,7 +82,7 @@ class TestSolver(unittest.TestCase):
         parser.equations = ["x + y + z+w=10   ","2x + 3 * y-z + 4w = 21","-1w - y + 2z + 3 * x = 3", "4x+2y-3*z+1w=3"]
     
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -98,7 +98,7 @@ class TestSolver(unittest.TestCase):
         parser.equations = ["3x + 2y = 5","6x + 4y = 8"]
     
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -114,7 +114,7 @@ class TestSolver(unittest.TestCase):
         parser.equations = ["0.00000001x + 1y = 1","1*x + y = 2"]
     
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -131,7 +131,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["x + y + z = 6","x + y + 2z = 9","x + 2y + z = 8"]
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -148,7 +148,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["x + y - z = 10","y - z + z = 15","z + x - y = 5"]
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -164,7 +164,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = [".5a + 1.5b = 3.5","2a - b = 0"]
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -179,7 +179,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["3x = 1"]
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -196,7 +196,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["x + y = 3", "x - y = 1", "2x + 2y = 6"]
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -212,7 +212,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["x + y = 2", "x + y = 3"]
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -228,7 +228,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["x + y = 2", "2x + 2y = 4"]
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -244,7 +244,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["x + y + z = 2", "x - y = 0"]
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -259,7 +259,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["2x + 3 * y =7"]
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -275,7 +275,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["3x + 2y + 10z= 5", "6x + 4y - z= 10"]
     
-        equations, vars = parser._parse()
+        equations, vars = parser._parse_lines()
 
         self.assertEqual(matrix, equations)
         self.assertEqual(variables, vars)
@@ -290,7 +290,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["2x + (3y) = 7"]
         
-        self.assertRaises(InvalidFileFormatException, parser._parse)
+        self.assertRaises(InvalidFileFormatException, parser._parse_lines)
 
     
     def test_parser_17(self): 
@@ -302,7 +302,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["2x + 3y 7"]
         
-        self.assertRaises(InvalidFileFormatException, parser._parse)
+        self.assertRaises(InvalidFileFormatException, parser._parse_lines)
 
 
     def test_parser_18(self): 
@@ -314,7 +314,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = ["2x + 3y == 7"]
         
-        self.assertRaises(InvalidFileFormatException, parser._parse)
+        self.assertRaises(InvalidFileFormatException, parser._parse_lines)
 
 
     def test_parser_19(self): 
@@ -326,7 +326,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/input_equations.txt")
         parser.equations = [""]
 
-        self.assertRaises(InvalidFileFormatException, parser._parse)
+        self.assertRaises(InvalidFileFormatException, parser._parse_lines)
 
     def test_parser_20(self): 
         matrix = [
@@ -337,7 +337,7 @@ class TestSolver(unittest.TestCase):
         parser = EquationParser(file_path="data/ilnput_equations.txt")
         parser.equations = [""]
         
-        self.assertRaises(FileNotFoundError, parser.get_equations)
+        self.assertRaises(FileNotFoundError, parser.parse)
 
 # # To be able to run the script directly:
 if __name__ == "__main__":

@@ -5,16 +5,58 @@ from .exceptions import *
 
 class EquationParser():
     def __init__(self, file_path):
-        self.file_path = file_path
-        self.equations = ""
+        """Initialize the EquationParser with the path to the input file.
 
-    def get_equations(self):
+        Args:
+            file_path (str): Path to the file containing the system of linear equations.
+        """
+
+        self.file_path = file_path
+
+    def parse(self):
+        """Parse the input file and convert its equations into an augmented matrix.
+
+        Reads the contents of the input file, parses the equations, identifies the variables, and constructs the corresponding augmented matrix.
+
+        Returns:
+            tuple[list[list[float]], list[str]]:
+                - matrix: The augmented coefficient matrix.
+                - variables: A list of variable names in the order they appear.
+
+        Raises:
+            FileNotFoundError: If the specified input file does not exist.
+            InvalidFileFormatException: If the file contains invalid equations
+                or an unsupported format.
+        """
+
         self.equations = self._read_file()
-        matrix, variables = self._parse()
+        matrix, variables = self._parse_lines()
         return matrix, variables
 
-    def _parse(self) -> tuple[list[list[float]], list[str]]:
-        
+    def _parse_lines(self) -> tuple[list[list[float]], list[str]]:
+        """Parse the equations read from the input file and construct an augmented matrix.
+
+        Processes each equation by removing unnecessary whitespace, ignoring empty
+        lines and comments, validating characters and syntax, and extracting
+        variable coefficients and right-hand-side constants.
+
+        Automatically identifies new variables and updates previously constructed
+        rows to maintain consistent matrix dimensions. Combines coefficients
+        when a variable appears multiple times in the same equation.
+
+        Returns:
+            tuple[list[list[float]], list[str]]:
+                - matrix: The augmented coefficient matrix representing the system.
+                - vars: A list of unique variable names in their order of appearance.
+
+        Raises:
+            InvalidFileFormatException: If an equation contains invalid characters,
+                an incorrect number of equality signs, an empty side, consecutive
+                operators, an invalid variable name, an invalid coefficient,
+                an invalid right-hand side, or if the file contains no equations
+                or variables.
+        """
+
         vars = [] # To store variables characters
         results = [] # To temporarly store the RHS of the matrix 
         matrix = [] # The final matrix
@@ -136,6 +178,18 @@ class EquationParser():
         return matrix, vars
 
     def _read_file(self, file_path=None):
+        """Read the equations from the specified input file.
+
+        Args:
+            file_path (str, optional): Path to the file to read. If omitted, the path provided during initialization is used.
+
+        Returns:
+            list[str]: A list containing the lines read from the file.
+
+        Raises:
+            FileNotFoundError: If the specified file does not exist.
+        """
+
         file_path = file_path if file_path else self.file_path
         # Read the file
         try:
@@ -146,8 +200,8 @@ class EquationParser():
 
 
 if __name__ == "__main__":
-    parser = EquationParser("data/input_equations.txt")
+    parser = EquationParser(r"data\input_equations.txt")
 
-    equation, vars = parser.get_equations()
+    equation, vars = parser.parse()
     print(equation)
     print(vars)
